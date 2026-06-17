@@ -13,7 +13,7 @@ import 'package:bd_l10n/src/localization_builder.dart';
 import 'package:bd_l10n/src/name_formatter.dart';
 import 'package:bd_l10n/src/utils.dart';
 import 'package:io/io.dart';
-import 'package:path/path.dart' as path;
+import 'package:path/path.dart';
 
 /// [LocalizationBuilder] for flutter project.
 class FlutterLocalizationBuilder extends LocalizationBuilder {
@@ -39,6 +39,23 @@ class FlutterLocalizationBuilder extends LocalizationBuilder {
     final String localizationClassName =
         await nameFormatter.getLocalizationClassName(feature);
 
+    final String arbDirPath = join(
+      configuration.projectDirPath,
+      feature.translationDirPath,
+    );
+
+    final String outputDirPath = join(
+      configuration.projectDirPath,
+      feature.outputDirPath,
+    );
+
+    final String featureName = localizationFileName.replaceAll('.dart', '');
+
+    final String untranslatedMessageFilePath = join(
+      configuration.projectDirPath,
+      'bd_l10n_${featureName}_untranslated_messages.json',
+    );
+
     final ProcessResult result = Process.runSync(
       'flutter',
       <String>[
@@ -48,15 +65,25 @@ class FlutterLocalizationBuilder extends LocalizationBuilder {
         '--template-arb-file',
         feature.translationTemplateFileName,
         '--arb-dir',
-        path.join(configuration.projectDirPath, feature.translationDirPath),
-        '--no-synthetic-package',
+        if (Directory(arbDirPath).existsSync())
+          arbDirPath
+        else
+          feature.translationDirPath,
+        '--no-nullable-getter',
+        '--format',
+        '--use-named-parameters',
         '--output-dir',
-        path.join(configuration.projectDirPath, feature.outputDirPath),
+        if (Directory(outputDirPath).existsSync())
+          outputDirPath
+        else
+          feature.outputDirPath,
         '--output-localization-file',
         localizationFileName,
         '--output-class',
         localizationClassName,
-        if (feature.useDeferredLoading) '--use-deferred-loading'
+        if (feature.useDeferredLoading) '--use-deferred-loading',
+        '--untranslated-messages-file',
+        untranslatedMessageFilePath,
       ],
       runInShell: Platform.isWindows,
     );
@@ -72,5 +99,11 @@ class FlutterLocalizationBuilder extends LocalizationBuilder {
     }
 
     stdout.writeln(outputMessage + errorMessage);
+
+    final File untranslatedMessageFile = File(untranslatedMessageFilePath);
+
+    if (untranslatedMessageFile.readAsStringSync() == '{}') {
+      untranslatedMessageFile.deleteSync();
+    }
   }
 }

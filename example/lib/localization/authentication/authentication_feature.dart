@@ -1,10 +1,3 @@
-/*
- * The Clear BSD License
- *
- * Copyright (c) 2021 Bitsy Darel
- * All rights reserved.
- */
-
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
@@ -14,14 +7,23 @@ import 'package:intl/intl.dart' as intl;
 
 import 'authentication_feature_en.dart';
 
-/// Callers can lookup localized strings with an instance of AuthenticationFeature returned
-/// by `AuthenticationFeature.of(context)`.
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AuthenticationFeature
+/// returned by `AuthenticationFeature.of(context)`.
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AuthenticationFeature
+/// returned by `AuthenticationFeature.of(context)`.
 ///
 /// Applications need to include `AuthenticationFeature.delegate()` in their app's
-/// localizationDelegates list, and the locales they support in the app's
-/// supportedLocales list. For example:
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
 ///
-/// ```
+/// ```dart
+/// ```dart
 /// import 'authentication/authentication_feature.dart';
 ///
 /// return MaterialApp(
@@ -36,14 +38,16 @@ import 'authentication_feature_en.dart';
 /// Please make sure to update your pubspec.yaml to include the following
 /// packages:
 ///
-/// ```
+/// ```yaml
+/// ```yaml
 /// dependencies:
 ///   # Internationalization support.
 ///   flutter_localizations:
 ///     sdk: flutter
 ///   intl: any # Use the pinned version from flutter_localizations
 ///
-///   # rest of dependencies
+///   # Rest of dependencies
+///   # Rest of dependencies
 /// ```
 ///
 /// ## iOS Applications
@@ -67,13 +71,15 @@ import 'authentication_feature_en.dart';
 /// property.
 abstract class AuthenticationFeature {
   AuthenticationFeature(String locale)
-      : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
-  static AuthenticationFeature of(BuildContext context) {
+  static AuthenticationFeature? of(BuildContext context) {
     return Localizations.of<AuthenticationFeature>(
-        context, AuthenticationFeature)!;
+      context,
+      AuthenticationFeature,
+    );
   }
 
   static const LocalizationsDelegate<AuthenticationFeature> delegate =
@@ -91,11 +97,11 @@ abstract class AuthenticationFeature {
   /// of delegates is preferred or required.
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
-    delegate,
-    GlobalMaterialLocalizations.delegate,
-    GlobalCupertinoLocalizations.delegate,
-    GlobalWidgetsLocalizations.delegate,
-  ];
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[Locale('en')];
@@ -126,7 +132,8 @@ class _AuthenticationFeatureDelegate
   @override
   Future<AuthenticationFeature> load(Locale locale) {
     return SynchronousFuture<AuthenticationFeature>(
-        _lookupAuthenticationFeature(locale));
+      lookupAuthenticationFeature(locale),
+    );
   }
 
   @override
@@ -137,16 +144,17 @@ class _AuthenticationFeatureDelegate
   bool shouldReload(_AuthenticationFeatureDelegate old) => false;
 }
 
-AuthenticationFeature _lookupAuthenticationFeature(Locale locale) {
-// Lookup logic when only language code is specified.
+AuthenticationFeature lookupAuthenticationFeature(Locale locale) {
+  // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
     case 'en':
       return AuthenticationFeatureEn();
   }
 
   throw FlutterError(
-      'AuthenticationFeature.delegate failed to load unsupported locale "$locale". This is likely '
-      'an issue with the localizations generation tool. Please file an issue '
-      'on GitHub with a reproducible sample app and the gen-l10n configuration '
-      'that was used.');
+    'AuthenticationFeature.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
 }
